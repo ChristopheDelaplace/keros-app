@@ -487,7 +487,7 @@ const I18N_EN = {
   'Nouveau mot de passe': 'New password', 'Les deux mots de passe ne correspondent pas.': 'The two passwords do not match.',
   // Saisie
   'Racontez votre rêve,': 'Tell your dream,', 'là, tout de suite.': 'right now.',
-  "Un rêve d'avant mykeros,": 'A dream from before mykeros,', 'tel que vous vous en souvenez.': 'as you remember it.',
+  'Un rêve à une autre date,': 'A dream from another date,', 'tel que vous vous en souvenez.': 'as you remember it.',
   'Année': 'Year', 'Mois': 'Month', 'Jour': 'Day', 'N° dans votre journal': 'No. in your journal', '(facultatif)': '(optional)',
   "Démarrer l'enregistrement": 'Start recording', 'Dicter': 'Dictate', 'Écrire plutôt': 'Write instead',
   'Racontez ce dont vous vous souvenez…': 'Tell what you remember…',
@@ -523,8 +523,8 @@ const I18N_EN = {
   'mykeros prend le temps de relier les fils…': 'mykeros is taking the time to connect the threads…',
   'La restitution a échoué. Réessayer ?': 'The reading failed. Try again?', 'Rêve ajouté': 'Dream added',
   'Il est classé à sa date dans votre journal (': 'It is filed at its date in your journal (', ') et comptera dans vos synthèses.': ') and will count in your syntheses.',
-  "Ajouter un autre rêve d'avant mykeros": 'Add another dream from before mykeros', 'Voir le journal': 'See the journal',
-  "Rêve d'avant mykeros : il compte dans votre synthèse. Vous pouvez aussi demander une lecture de ce rêve seul, sans associations : elle restera prudente.": 'Dream from before mykeros: it counts in your synthesis. You can also ask for a reading of this dream on its own, without associations: it will stay cautious.',
+  'Ajouter un autre rêve à une autre date': 'Add another dream from another date', 'Voir le journal': 'See the journal',
+  "Ce rêve n'a ni émotions ni associations. Vous pouvez demander une lecture de ce rêve seul : elle restera prudente.": 'This dream has no emotions or associations. You can ask for a reading of this dream on its own: it will stay cautious.',
   'Obtenir une lecture': 'Get a reading', 'Retour au journal': 'Back to the journal', 'Supprimer ce rêve': 'Delete this dream',
   'Le rêve': 'The dream', 'Tout lire': 'Read all', 'Réduire': 'Collapse', 'Ajouter la ponctuation': 'Add punctuation',
   'Ponctuation…': 'Punctuating…', 'Annuler la ponctuation': 'Undo punctuation', 'Ponctuation indisponible': 'Punctuation unavailable',
@@ -547,7 +547,7 @@ const I18N_EN = {
   '☆ Marquer comme grand rêve': '☆ Mark as a big dream',
   // Journal
   'Rechercher dans vos rêves': 'Search your dreams', "Aucun rêve consigné pour l'instant.": 'No dreams recorded yet.',
-  'Synthèse': 'Synthesis', 'Raconter un nouveau rêve': 'Tell a new dream', "Ajouter un rêve d'avant mykeros": 'Add a dream from before mykeros',
+  'Synthèse': 'Synthesis', 'Raconter un nouveau rêve': 'Tell a new dream', 'Ajouter un rêve à une autre date': 'Add a dream from another date',
   // Synthèse
   'Fil rouge': 'Common thread', 'Ce qui évolue': 'What is changing', 'Pistes à explorer': 'Paths to explore',
   'En bref': 'In short', 'Ce qui a bougé': 'What has moved', 'Tensions': 'Tensions', 'Écarts et silences': 'Gaps and silences',
@@ -607,7 +607,6 @@ const I18N_EN_RE = [
   [/^Il faut au moins (\d+) rêves\.$/, (m, a) => `At least ${a} dreams are needed.`],
   [/^Disponible avec Premium, à partir de (\d+) rêves\.$/, (m, a) => `Available with Premium, from ${a} dreams.`],
   [/^Problème de dictée \((.+)\) — vous pouvez écrire directement\.$/, (m, e) => `Dictation problem (${e}) — you can type instead.`],
-  [/^Le numéro (\d+) est déjà utilisé par un autre rêve d'avant mykeros\.$/, (m, n) => `Number ${n} is already used by another dream from before mykeros.`],
   [/^Ce rêve pourrait dater d'après votre inscription \((.+)\) : précisez le jour\.$/, (m, d) => `This dream may date from after you signed up (${d}): please give the day.`],
   [/^Ce rêve date d'après votre inscription à mykeros \((.+)\)\. Il sera ajouté à votre journal comme un rêve mykeros, avec émotions et mots-clés\. Continuer \?$/, (m, d) => `This dream dates from after you joined mykeros (${d}). It will be added to your journal as a mykeros dream, with feelings and keywords. Continue?`],
   [/^Erreur à l'enregistrement du rêve : (.*)$/s, (m, e) => `Error saving the dream: ${e}`],
@@ -672,7 +671,8 @@ function fmtDate(d) {
 
 // Glyphe ⅃L dessiné comme le logo (mêmes traits, cadré serré) pour s'aligner sur le texte
 const GLYPH_INLINE = '<svg class="glyph-inline" viewBox="16 10 68 52" aria-label="⅃L" role="img"><path d="M 42 14 L 42 58 L 20 58 M 58 14 L 58 58 L 80 58" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter" fill="none"/></svg>';
-const AV_LABEL = 'av.' + GLYPH_INLINE;
+// Rêve sans émotion ni mot-clé (recopié du journal papier ou ajouté à une autre date)
+function sansAssociations(r) { return !String(r?.sentiment ?? '').trim() && !((r?.mc ?? r?.mots_cles ?? []).length); }
 // Le modèle cite les rêves anciens « av. ⅃L n » : on remplace les caractères par le glyphe du logo à l'affichage
 function fixGlyph(html) { return String(html).replace(/(av\.)?\s*⅃L/g, (m, av) => (av || '') + GLYPH_INLINE); }
 function parseYMD(d) { const [y, m, dd] = String(d).split('-').map(Number); return { y, m, d: dd }; }
@@ -1066,12 +1066,11 @@ function renderRecueil() {
       <div class="mic-content">
         <div>
           <div class="greet">${escapeHtml(first)}</div>
-          <div class="prompt display">${state.avantM ? 'Un rêve d\'avant mykeros,<br>tel que vous vous en souvenez.' : 'Racontez votre rêve,<br>là, tout de suite.'}</div>
+          <div class="prompt display">${state.avantM ? 'Un rêve à une autre date,<br>tel que vous vous en souvenez.' : 'Racontez votre rêve,<br>là, tout de suite.'}</div>
           ${state.avantM ? `<div class="avant-date">
             <div class="field"><label for="av-y">Année</label><input id="av-y" type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear()}" placeholder="ex. 1998" value="${escapeHtml(state.avantDate.y)}"></div>
             <div class="field"><label for="av-m">Mois</label><select id="av-m"><option value="">Inconnu</option>${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'].map((n, i) => `<option value="${i + 1}"${String(state.avantDate.m) === String(i + 1) ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
             <div class="field"><label for="av-d">Jour</label><select id="av-d"><option value="">—</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${String(state.avantDate.d) === String(i + 1) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></div>
-            <div class="field av-num"><label for="av-n">N° dans votre journal <span class="opt">(facultatif)</span></label><input id="av-n" type="number" inputmode="numeric" min="1" placeholder="ex. 276" value="${escapeHtml(state.avantDate.n || '')}"></div>
           </div>` : ''}
         </div>
         <div class="mic-wrap">
@@ -1105,8 +1104,8 @@ function renderRecueil() {
   micHint.textContent = defaultHint;
   const view = root.querySelector('.view.recueil');
   if (state.avantM) {
-    const sync = () => { state.avantDate = { y: $('#av-y').value, m: $('#av-m').value, d: $('#av-d').value, n: $('#av-n').value }; };
-    ['#av-y', '#av-m', '#av-d', '#av-n'].forEach(id => $(id).addEventListener('input', sync));
+    const sync = () => { state.avantDate = { y: $('#av-y').value, m: $('#av-m').value, d: $('#av-d').value }; };
+    ['#av-y', '#av-m', '#av-d'].forEach(id => $(id).addEventListener('input', sync));
   }
 
   function showTextArea(prefill) {
@@ -1220,44 +1219,20 @@ function renderRecueil() {
       else if (d && !m) err = 'Indiquez aussi le mois, ou retirez le jour.';
       else if (m && d && new Date(y, m - 1, d).getMonth() !== m - 1) err = 'Cette date n\'existe pas.';
       else if (new Date(y, (m || 1) - 1, d || 1) > now) err = 'Ce rêve ne peut pas être dans le futur.';
-      const nJ = String(state.avantDate.n || '').trim() ? parseInt(state.avantDate.n, 10) : null;
-      if (!err && nJ !== null && !(nJ >= 1)) err = 'Le numéro du journal doit être un nombre entier positif.';
-      // Un rêve postérieur à l'inscription n'est pas « d'avant mykeros » : il rejoint le journal normal (#n)
-      const signup = state.profile && state.profile.created_at ? new Date(state.profile.created_at) : null;
-      if (!err && signup) {
-        const s0 = new Date(signup.getFullYear(), signup.getMonth(), signup.getDate());
-        const fin = d ? new Date(y, m - 1, d) : (m ? new Date(y, m, 0) : new Date(y, 11, 31));
-        if (fin >= s0) {
-          if (!d) err = `Ce rêve pourrait dater d'après votre inscription (${fmtDate(signup)}) : précisez le jour.`;
-          else {
-            const dateIso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            if (!confirm(`Ce rêve date d'après votre inscription à mykeros (${fmtDate(signup)}). Il sera ajouté à votre journal comme un rêve mykeros, avec émotions et mots-clés. Continuer ?`)) return;
-            const b = $('#recueil-continue'); b.disabled = true; b.textContent = 'Un instant…';
-            const { data: reve, error } = await sb.from('reves').insert({
-              user_id: state.session.user.id, transcription: state.recit, date: dateIso, date_precision: 'jour', avant_m: false,
-            }).select().single();
-            if (error) { alert('Erreur à l\'enregistrement du rêve : ' + (error.message || error)); b.disabled = false; b.textContent = 'Enregistrer'; return; }
-            state.avantM = false; state.reve = reve; state.keywords = []; state.kwIndex = 0; state.view = 'sentiment';
-            render();
-            return;
-          }
-        }
-      }
       if (err) { micHint.textContent = err; return; }
       const btn2 = $('#recueil-continue');
       btn2.disabled = true; btn2.textContent = 'Un instant…';
       const mm = String(m || 1).padStart(2, '0'), dd = String(d || 1).padStart(2, '0');
-      const { error } = await sb.from('reves').insert({
+      // Numérotation unique (14/12/2026) : le numéro est attribué par la base, à la suite du journal
+      const { data: ajoute, error } = await sb.from('reves').insert({
         user_id: state.session.user.id,
         transcription: state.recit,
         date: `${y}-${mm}-${dd}`,
         date_precision: d ? 'jour' : (m ? 'mois' : 'annee'),
-        avant_m: true,
-        ...(nJ ? { numero: nJ } : {}),
-      });
-      if (error && error.code === '23505') { micHint.textContent = `Le numéro ${nJ} est déjà utilisé par un autre rêve d'avant mykeros.`; btn2.disabled = false; btn2.textContent = 'Enregistrer'; return; }
+      }).select('numero').single();
       if (error) { alert('Erreur à l\'enregistrement du rêve : ' + (error.message || error)); btn2.disabled = false; btn2.textContent = 'Enregistrer'; return; }
       state.recit = '';
+      state.avantNumero = ajoute?.numero ?? null;
       state.view = 'avant-ok';
       render();
       return;
@@ -1673,9 +1648,9 @@ function renderAvantOk() {
     <div class="view rest-view">
       <div class="auth-image"><img src="mykeros-figure-cutout.png" alt=""></div>
       <div class="step-title">Rêve ajouté</div>
-      <div class="rest-block"><p>Il est classé à sa date dans votre journal (${AV_LABEL}) et comptera dans vos synthèses.</p></div>
+      <div class="rest-block"><p>Il est classé dans votre journal${state.avantNumero != null ? ` sous le numéro #${state.avantNumero}` : ''}.</p></div>
       <div class="footer-actions" style="flex-direction:column">
-        <button class="btn btn-primary btn-block" id="av-more">Ajouter un autre rêve d'avant mykeros</button>
+        <button class="btn btn-primary btn-block" id="av-more">Ajouter un autre rêve à une autre date</button>
         <button class="btn btn-ghost btn-block" id="av-journal">Voir le journal</button>
       </div>
     </div>
@@ -1692,11 +1667,11 @@ function renderAvantRead(reve) {
       <div class="auth-image"><img src="mykeros-figure-cutout.png" alt=""></div>
       <div class="rest-header">
         <h2 class="rest-title display">${escapeHtml(fmtDateR(reve))}</h2>
-        <span class="avm">${AV_LABEL} ${reve.rang ?? ''}</span>
+        <span class="avm">#${reve.rang ?? ''}</span>
       </div>
       ${reve.id ? grandBoxHtml(reve) : ''}
       <div class="avant-text">${escapeHtml(reve.transcription || '')}</div>
-      ${journalSeul() ? '' : `<div class="rest-block"><p>Rêve d'avant mykeros : il compte dans votre synthèse. Vous pouvez aussi demander une lecture de ce rêve seul, sans associations : elle restera prudente.</p></div>`}
+      ${journalSeul() ? '' : `<div class="rest-block"><p>Ce rêve n'a ni émotions ni associations. Vous pouvez demander une lecture de ce rêve seul : elle restera prudente.</p></div>`}
       ${reve.id ? impBoiteHtml(reve) : ''}
       <div class="footer-actions" style="flex-direction:column">
         ${journalSeul() ? '' : `<button class="btn btn-primary btn-block" id="av-read">Obtenir une lecture</button>`}
@@ -1855,7 +1830,7 @@ function bindFigure(reve) {
 }
 function renderRestitution(reve) {
   const jo = journalSeul();
-  if (reve.avant_m && (!reve.restitution || jo)) return renderAvantRead(reve);
+  if (sansAssociations(reve) && (!reve.restitution || jo)) return renderAvantRead(reve);
   const r = jo ? { sections: [], motif_recurrent: { present: false } } : (reve.restitution || { sections: [], motif_recurrent: { present: false } });
   const isStandard = (state.profile && state.profile.tier) !== 'premium';
   h(`
@@ -1864,7 +1839,7 @@ function renderRestitution(reve) {
       <div class="auth-image"><img src="mykeros-figure-cutout.png" alt=""></div>
       <div class="rest-header">
         <h2 class="rest-title display">${escapeHtml(reve.nom || 'Sans titre')}</h2>
-        ${reve.avant_m ? `<span class="avm">${AV_LABEL} ${reve.rang ?? ''} · ${escapeHtml(fmtDateR(reve))}</span>` : (reve.sentiment ? `<span class="rest-tag">◐ ${escapeHtml(reve.sentiment)}</span>` : '')}
+        <span class="avm">${[`#${reve.rang ?? ''}`, fmtDateR(reve)].map(escapeHtml).join(' · ')}</span>${reve.sentiment ? ` <span class="rest-tag">◐ ${escapeHtml(reve.sentiment)}</span>` : ''}
       </div>
       ${reve.id ? grandBoxHtml(reve) : ''}
       ${r.motif_recurrent && r.motif_recurrent.present ? `
@@ -1926,7 +1901,7 @@ const IMP_IA = () => L('Lecture proposée par une IA', 'Reading suggested by an 
 const IMP_REACTION = () => L('Ma réaction à cette lecture', 'My response to this reading');
 const IMP_AVERT = () => L('Les lectures sont des pistes de réflexion générées par une IA. Elles peuvent se tromper et ne constituent pas un avis professionnel. Vérifiez-les avant toute réutilisation.', 'Readings are avenues for reflection generated by an AI. They may be wrong and are not professional advice. Check them before any reuse.');
 const IMP_REUSE = () => L('Les textes de l\'IA peuvent se tromper. Si vous les réutilisez ou les publiez, vérifiez-les : vous en êtes responsable, notamment pour les personnes citées.', 'AI texts may be wrong. If you reuse or publish them, check them first: you are responsible for them, particularly regarding the people mentioned.');
-function impNumero(r) { return r.rang == null ? '' : (r.avant_m ? 'av. ⅃L ' : '#') + r.rang; }
+function impNumero(r) { return r.rang == null ? '' : '#' + r.rang; }
 function impMeta(r) { return [impNumero(r), r.date ? fmtDateR(r) : '', r.sentiment || ''].filter(Boolean).join(' · '); }
 function impMots(r) {
   return [...(r.mots_cles || [])].filter(m => m.texte).sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0))
@@ -1999,7 +1974,7 @@ function bindImpression(reve) {
   $('#pr-txt').onclick = () => agir(avec => impTelecharger(`mykeros-reve-${r.date || impJour()}.txt`, impReveTexte(r, avec) + (avec && impLecture(r).length ? '\n\n' + IMP_AVERT() : '') + '\n'));
 }
 async function impChargerJournal(uid, avecLecture) {
-  const cols = 'id, numero, date, date_precision, nom, sentiment, contexte, transcription, avant_m, created_at, commentaire, ' + (avecLecture ? 'restitution, ' : '') + 'mots_cles(texte, ordre, associations(texte))';
+  const cols = 'id, numero, date, date_precision, nom, sentiment, contexte, transcription, created_at, commentaire, ' + (avecLecture ? 'restitution, ' : '') + 'mots_cles(texte, ordre, associations(texte))';
   const tout = [], pas = 200;
   for (let de = 0; ; de += pas) {
     const { data, error } = await sb.from('reves').select(cols).eq('user_id', uid)
@@ -2008,8 +1983,7 @@ async function impChargerJournal(uid, avecLecture) {
     tout.push(...(data || []));
     if (!data || data.length < pas) break;
   }
-  let nA = 0, nM = 0;
-  tout.forEach(r => { r.rang = r.avant_m ? (r.numero ?? ++nA) : ++nM; });
+  tout.forEach(r => { r.rang = r.numero; });
   return tout;
 }
 function impJournalEntete(n) { return `${n} ${L(n > 1 ? 'rêves' : 'rêve', n > 1 ? 'dreams' : 'dream')} · ${L('exporté le', 'exported on')} ${fmtDate(new Date())}`; }
@@ -2021,14 +1995,12 @@ async function goJournal() {
   const uid = state.session.user.id;
   const [{ data, error }, { data: syn }] = await Promise.all([
     // liste allégée : la lecture (restitution) n'est chargée qu'à l'ouverture d'un rêve
-    sb.from('reves').select('id, user_id, numero, date, date_precision, nom, sentiment, contexte, lecture, tier_utilise, transcription, lecture_statut, lecture_debut, created_at, avant_m, commentaire, commentaire_at, mc:mots_cles(associations(id))').eq('user_id', uid).order('date', { ascending: false }).order('created_at', { ascending: false }).order('numero', { ascending: false, nullsFirst: true }),
+    sb.from('reves').select('id, user_id, numero, date, date_precision, nom, sentiment, contexte, lecture, tier_utilise, transcription, lecture_statut, lecture_debut, created_at, commentaire, commentaire_at, mc:mots_cles(associations(id))').eq('user_id', uid).order('date', { ascending: false }).order('created_at', { ascending: false }).order('numero', { ascending: false, nullsFirst: true }),
     sb.from('syntheses').select('created_at, nb_reves').eq('user_id', uid).eq('statut', 'ok').order('created_at', { ascending: false }).limit(1),
   ]);
   state.journal = error ? [] : data;
-  { // numérotation indépendante : av. LL (L miroir) = numéro stocké (numéro du journal papier, sinon suite propre) ; mykeros (#1 = le plus ancien)
-    let nA = 0, nM = 0;
-    [...state.journal].reverse().forEach(r => { r.rang = r.avant_m ? (r.numero ?? ++nA) : ++nM; });
-  }
+  // Numérotation unique (14/12/2026) : le numéro stocké, celui du journal papier, sert d'étiquette
+  state.journal.forEach(r => { r.rang = r.numero; });
   state.avantM = false;
   state.lastSyn = (syn && syn[0]) || null;
   state.view = 'journal';
@@ -2086,10 +2058,10 @@ function bindGrand(reve, redraw) {
 function journalRowHtml(r) {
   return `
             <button class="journal-row" data-id="${r.id}">
-              <span class="num">${r.avant_m ? 'av.' + r.rang : '#' + r.rang}</span>
+              <span class="num">#${r.rang ?? ''}</span>
               <span class="meta">
-                <div class="name">${escapeHtml(r.nom || (r.avant_m ? excerpt(r.transcription, 7) : 'Sans titre'))}</div>
-                <div class="date">${fmtDateR(r)}${r.avant_m ? ` · <span class="avm">${AV_LABEL}</span>` : (r.sentiment ? ' · ' + escapeHtml(r.sentiment) : '')}${lectureEnCours(r) ? L(' · lecture en cours…', ' · reading in progress…') : ''}</div>
+                <div class="name">${escapeHtml(r.nom || (sansAssociations(r) ? excerpt(r.transcription, 7) : 'Sans titre'))}</div>
+                <div class="date">${fmtDateR(r)}${r.sentiment ? ' · ' + escapeHtml(r.sentiment) : ''}${lectureEnCours(r) ? L(' · lecture en cours…', ' · reading in progress…') : ''}</div>
                 <div class="hit"></div>
               </span>
               <span class="gr-col">${grandStar(r)}</span>
@@ -2152,7 +2124,7 @@ function renderJournal() {
       <div class="footer-actions">
         <button class="btn btn-primary btn-block" id="journal-new">Raconter un nouveau rêve</button>
       </div>
-      <div style="text-align:center;margin-top:12px"><button class="link-btn" id="journal-avant">Ajouter un rêve d'avant mykeros</button></div>
+      <div style="text-align:center;margin-top:12px"><button class="link-btn" id="journal-avant">Ajouter un rêve à une autre date</button></div>
       ${legalLinksHtml(true)}
     </div>
   `);
